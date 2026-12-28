@@ -1,0 +1,48 @@
+"use client";
+
+import { FormEvent, useMemo, useState } from "react";
+import { CalendarDays, CheckCircle2, MessageCircle, UsersRound } from "lucide-react";
+import { Property } from "@/lib/types";
+
+export function BookingForm({ property }: { property: Property }) {
+  const [checkIn, setCheckIn] = useState("");
+  const [checkOut, setCheckOut] = useState("");
+  const [guests, setGuests] = useState("2");
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
+  const [sent, setSent] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const nights = useMemo(() => {
+    if (!checkIn || !checkOut) return 0;
+    const start = new Date(checkIn).getTime();
+    const end = new Date(checkOut).getTime();
+    return end > start ? Math.ceil((end - start) / 86400000) : 0;
+  }, [checkIn, checkOut]);
+  const total = nights * property.price;
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setLoading(true);
+    setError("");
+    const response = await fetch("/api/bookings", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ propertyId: property.id, name, email, phone, checkIn, checkOut, guests }) });
+    setLoading(false);
+    if (!response.ok) { setError("Please check your details and try again."); return; }
+    setSent(true);
+  };
+  const whatsappText = encodeURIComponent(`Hi, I'd like to ask about ${property.name} from ${checkIn || "my dates"} to ${checkOut || "my dates"} for ${guests} guests.`);
+  return (
+    <div className="booking-card">
+      {sent ? <div className="booking-success"><CheckCircle2 size={36} /><h3>Request received</h3><p>The host will reply shortly. We&apos;ve kept your dates and guest count with the request.</p><button className="button secondary" onClick={() => setSent(false)}>Send another request</button></div> : <form onSubmit={submit}>
+        <div className="booking-price"><strong>€{property.price}</strong> <span>night</span><span className="booking-rating"><span>★</span> {property.rating}</span></div>
+        <div className="date-grid"><label><small>CHECK-IN</small><span><CalendarDays size={15} /><input required type="date" value={checkIn} onChange={event => setCheckIn(event.target.value)} /></span></label><label><small>CHECK-OUT</small><span><CalendarDays size={15} /><input required type="date" value={checkOut} onChange={event => setCheckOut(event.target.value)} /></span></label></div>
+        <label className="guest-select"><small>GUESTS</small><span><UsersRound size={15} /><select value={guests} onChange={event => setGuests(event.target.value)}><option>1</option><option>2</option><option>4</option><option>6</option><option>8</option></select> guests</span></label>
+        <div className="booking-contact-fields"><label><small>YOUR NAME</small><input required value={name} onChange={event => setName(event.target.value)} placeholder="Full name" /></label><label><small>EMAIL</small><input required type="email" value={email} onChange={event => setEmail(event.target.value)} placeholder="you@example.com" /></label><label><small>PHONE</small><input required value={phone} onChange={event => setPhone(event.target.value)} placeholder="+383 …" /></label></div>
+        <button className="button primary full" disabled={loading || nights === 0}>{loading ? "Sending request…" : "Request to book"}</button>
+        {error && <p className="booking-error">{error}</p>}
+        {nights > 0 && <div className="price-breakdown"><span>€{property.price} × {nights} nights</span><strong>€{total}</strong><small>Taxes and fees are confirmed by the host.</small></div>}
+        <a className="whatsapp-link" href={`https://wa.me/${property.owner.whatsapp}?text=${whatsappText}`} target="_blank" rel="noreferrer"><MessageCircle size={16} /> Ask on WhatsApp</a>
+      </form>}
+    </div>
+  );
+}

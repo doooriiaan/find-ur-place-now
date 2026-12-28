@@ -1,0 +1,182 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  CUSTOMER
+  OWNER
+  ADMIN
+}
+
+enum PropertyStatus {
+  DRAFT
+  PENDING
+  PUBLISHED
+  REJECTED
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  DECLINED
+  CANCELLED
+}
+
+model User {
+  id           String    @id @default(cuid())
+  name         String
+  email        String    @unique
+  passwordHash String
+  phone        String?
+  role         Role      @default(CUSTOMER)
+  properties   Property[]
+  bookings     Booking[]
+  favorites    Favorite[]
+  reviews      Review[]
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}
+
+model Property {
+  id                String          @id @default(cuid())
+  ownerId           String
+  owner             User            @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  name              String
+  slug              String          @unique
+  description       String
+  type              String
+  location          PropertyLocation?
+  pricePerNight     Int
+  guests            Int
+  bedrooms          Int
+  bathrooms         Int
+  sizeSqm           Int?
+  status            PropertyStatus   @default(DRAFT)
+  featured          Boolean          @default(false)
+  whatsapp          String?
+  airbnbUrl         String?
+  bookingUrl        String?
+  images            PropertyImage[]
+  amenities         PropertyAmenity[]
+  scenes            TourScene[]
+  bookings          Booking[]
+  availability      Availability[]
+  reviews           Review[]
+  favorites         Favorite[]
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+
+  @@index([status, featured])
+  @@index([ownerId])
+}
+
+model PropertyLocation {
+  id         String   @id @default(cuid())
+  propertyId String   @unique
+  property   Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  address    String
+  city       String
+  country    String
+  latitude   Float
+  longitude  Float
+}
+
+model PropertyImage {
+  id         String   @id @default(cuid())
+  propertyId String
+  property   Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  url        String
+  alt        String
+  room       String?
+  sortOrder  Int      @default(0)
+}
+
+model PropertyAmenity {
+  id         String   @id @default(cuid())
+  propertyId String
+  property   Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  label      String
+  icon       String?
+}
+
+model TourScene {
+  id             String        @id @default(cuid())
+  propertyId     String
+  property       Property      @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  name           String
+  imageUrl       String?
+  initialYaw     Float         @default(0)
+  initialPitch   Float         @default(0)
+  initialFov     Float         @default(90)
+  sortOrder      Int           @default(0)
+  hotspots       TourHotspot[]
+  destinationFor TourHotspot[] @relation("DestinationScene")
+}
+
+model TourHotspot {
+  id            String    @id @default(cuid())
+  sceneId       String
+  scene         TourScene @relation(fields: [sceneId], references: [id], onDelete: Cascade)
+  destinationId String
+  destination   TourScene @relation("DestinationScene", fields: [destinationId], references: [id], onDelete: Cascade)
+  yaw           Float
+  pitch         Float
+  label         String
+}
+
+model Booking {
+  id         String        @id @default(cuid())
+  propertyId String
+  property   Property      @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  guestId    String?
+  guest      User?         @relation(fields: [guestId], references: [id], onDelete: SetNull)
+  name       String
+  email      String
+  phone      String
+  checkIn    DateTime
+  checkOut   DateTime
+  guests     Int
+  total      Int
+  status     BookingStatus @default(PENDING)
+  createdAt  DateTime      @default(now())
+
+  @@index([propertyId, checkIn, checkOut])
+}
+
+model Availability {
+  id         String   @id @default(cuid())
+  propertyId String
+  property   Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  date       DateTime
+  price      Int?
+  isBlocked  Boolean  @default(false)
+
+  @@unique([propertyId, date])
+}
+
+model Review {
+  id         String   @id @default(cuid())
+  propertyId String
+  property   Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  authorId   String
+  author     User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  rating     Int
+  comment    String
+  createdAt  DateTime @default(now())
+}
+
+model Favorite {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  propertyId String
+  property   Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+
+  @@unique([userId, propertyId])
+}

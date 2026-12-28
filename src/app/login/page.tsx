@@ -1,0 +1,6 @@
+import Link from "next/link";
+import { Compass, Mail, LockKeyhole, ArrowRight } from "lucide-react";
+
+export default function LoginPage() {
+  return <main className="auth-page"><div className="auth-art"><div className="auth-art-content"><Link href="/" className="brand auth-brand"><span className="brand-mark"><Compass size={18} /></span><span>Find ur place <em>now</em></span></Link><div><p className="eyebrow light">WELCOME BACK</p><h1>Good places<br /><em>remember you too.</em></h1></div></div></div><div className="auth-form-wrap"><form className="auth-form"><p className="eyebrow">YOUR ACCOUNT</p><h2>Sign in</h2><p className="auth-subtitle">Save stays, manage bookings and keep your places close.</p><label>Email address<span><Mail size={16} /><input type="email" placeholder="you@example.com" /></span></label><label>Password<span><LockKeyhole size={16} /><input type="password" placeholder="Your password" /></span></label><div className="auth-row"><label className="checkbox-label"><input type="checkbox" /> Remember me</label><a href="#">Forgot password?</a></div><button className="button primary full" type="button">Sign in <ArrowRight size={16} /></button><p className="auth-switch">New here? <Link href="/owner">Create an owner account</Link></p></form></div></main>;
+}

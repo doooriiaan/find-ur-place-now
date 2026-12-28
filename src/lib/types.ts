@@ -1,0 +1,36 @@
+export type PropertyType = "Mountain house" | "Apartment" | "Villa" | "Cabin";
+
+export type TourScene = {
+  id: string;
+  name: string;
+  imageUrl?: string;
+  hasPanorama: boolean;
+  sortOrder: number;
+  hotspots: { id: string; label: string; destinationId: string; yaw: number; pitch: number }[];
+};
+
+export type Property = {
+  id: string;
+  slug: string;
+  name: string;
+  location: string;
+  region: string;
+  type: PropertyType;
+  price: number;
+  rating: number;
+  reviews: number;
+  guests: number;
+  bedrooms: number;
+  bathrooms: number;
+  sizeSqm: number;
+  description: string;
+  images: string[];
+  amenities: string[];
+  featured?: boolean;
+  hasTour: boolean;
+  tourScenes: TourScene[];
+  owner: { name: string; initials: string; phone: string; whatsapp: string };
+  coordinates: { lat: number; lng: number };
+  airbnbUrl?: string;
+  bookingUrl?: string;
+};
