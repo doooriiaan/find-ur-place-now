@@ -44,7 +44,12 @@ For Supabase Storage, create a public bucket named `property-media`, then use th
 - `/tour/alpine-escape-mountain-house` connected tour scene experience
 - `/owner` owner workspace with photo, panorama, scene graph and pricing views
 - `/admin` platform admin overview
+- `/admin/businesses/new` admin business onboarding form
+- `/admin/bookings` admin booking request management with accept/decline actions
+- `/customer` guest portal for villa and cabin reservations
+- `/customer/bookings` guest request lookup by email
 - `/api/bookings` validated booking request endpoint
+- `/api/properties` validated business draft endpoint
 
 ## Verification
 
@@ -52,4 +57,4 @@ For Supabase Storage, create a public bucket named `property-media`, then use th
 npm run build
 ```
 
-The build is currently passing. The booking endpoint validates dates, guest count and contact fields with Zod and returns a pending request. Connecting Supabase credentials is the next deployment step for persistent auth, uploads and booking records.
+The build is currently passing. The booking endpoint validates dates, guest count and contact fields with Zod and returns a pending request. Without Supabase credentials, the demo uses an in-memory test store seeded with one booking so the admin and guest workflows can be tested immediately. Connecting Supabase credentials makes those records persistent and is the deployment step for real auth, uploads and booking records.
