@@ -13,6 +13,7 @@ export function TourViewer({ scenes, propertyName }: { scenes: TourScene[]; prop
   const [showMap, setShowMap] = useState(true);
   const dragStart = useRef({ x: 0, y: 0, yaw: 0, pitch: 0 });
   const marzipanoMountRef = useRef<HTMLDivElement>(null);
+  const marzipanoViewRef = useRef<any>(null);
   const active = scenes.find(scene => scene.id === activeId) || scenes[0];
 
   useEffect(() => {
@@ -34,11 +35,16 @@ export function TourViewer({ scenes, propertyName }: { scenes: TourScene[]; prop
       const geometry = new Marzipano.EquirectGeometry([{ width: 4096 }]);
       const limiter = Marzipano.RectilinearView.limit.traditional(1024, 120 * Math.PI / 180);
       const view = new Marzipano.RectilinearView({ yaw: active.sortOrder === 0 ? 0 : 0.2, pitch: 0, fov: 90 * Math.PI / 180 }, limiter);
+      marzipanoViewRef.current = view;
       viewer.createScene({ source, geometry, view }).switchTo();
     }
     mountMarzipano().catch(() => undefined);
-    return () => { disposed = true; if (marzipanoMountRef.current) marzipanoMountRef.current.innerHTML = ""; };
+    return () => { disposed = true; marzipanoViewRef.current = null; if (marzipanoMountRef.current) marzipanoMountRef.current.innerHTML = ""; };
   }, [active]);
+
+  useEffect(() => {
+    if (marzipanoViewRef.current && active?.hasPanorama) marzipanoViewRef.current.setFov((90 / zoom) * Math.PI / 180);
+  }, [zoom, active]);
 
   const selectScene = (sceneId: string) => {
     setActiveId(sceneId);
@@ -60,12 +66,13 @@ export function TourViewer({ scenes, propertyName }: { scenes: TourScene[]; prop
   if (!active) return null;
   return (
     <section className="tour-shell">
-      <div className="tour-stage" style={panoramaStyle} onPointerDown={event => { setDragging(true); dragStart.current = { x: event.clientX, y: event.clientY, yaw, pitch }; event.currentTarget.setPointerCapture(event.pointerId); }} onPointerMove={event => { if (!dragging) return; setYaw(Math.max(-180, Math.min(180, dragStart.current.yaw + (event.clientX - dragStart.current.x) * 0.45))); setPitch(Math.max(-35, Math.min(35, dragStart.current.pitch + (event.clientY - dragStart.current.y) * 0.3))); }}>
+      <div className="tour-stage" style={panoramaStyle} onPointerDown={active.hasPanorama ? undefined : event => { setDragging(true); dragStart.current = { x: event.clientX, y: event.clientY, yaw, pitch }; event.currentTarget.setPointerCapture(event.pointerId); }} onPointerMove={active.hasPanorama ? undefined : event => { if (!dragging) return; setYaw(Math.max(-180, Math.min(180, dragStart.current.yaw + (event.clientX - dragStart.current.x) * 0.45))); setPitch(Math.max(-35, Math.min(35, dragStart.current.pitch + (event.clientY - dragStart.current.y) * 0.3))); }}>
         <div ref={marzipanoMountRef} className="marzipano-mount" aria-label={`${active.name} 360 degree panorama`} />
         {!active.hasPanorama && <div className="tour-empty-state"><div className="tour-empty-icon"><ScanLine size={22} /></div><p className="eyebrow">Scene ready for upload</p><h2>{active.name}</h2><p>This scene is mapped into the tour, but it does not have a genuine equirectangular panorama yet. Upload a 2:1 360° image from the owner dashboard to activate the immersive view.</p><button className="button secondary" onClick={() => selectScene(active.id)}>Keep exploring scenes</button></div>}
         <div className="tour-vignette" />
         <div className="tour-topbar"><div><span className="tour-kicker"><Move3d size={14} /> IMMERSIVE TOUR</span><h1>{propertyName}</h1></div><div className="tour-tools"><button onClick={() => setShowMap(value => !value)} aria-label="Toggle scene map"><Map size={17} /></button><button onClick={fullscreen} aria-label="Fullscreen"><Expand size={17} /></button><button onClick={() => { setYaw(0); setPitch(0); setZoom(1); }} aria-label="Reset view"><RotateCcw size={17} /></button></div></div>
         <div className="tour-scene-label"><span>SCENE {String(active.sortOrder + 1).padStart(2, "0")}</span><strong>{active.name}</strong></div>
+        {active.demoPanorama && <div className="tour-asset-note">Demo 360° asset · replace with host panorama</div>}
         <div className="tour-controls"><button onClick={previous} disabled={active.sortOrder === 0} aria-label="Previous scene"><ChevronLeft size={20} /></button><button onClick={() => setZoom(value => Math.max(1, value - 0.15))} aria-label="Zoom out"><ZoomOut size={18} /></button><span className="zoom-label">{Math.round(zoom * 100)}%</span><button onClick={() => setZoom(value => Math.min(2.5, value + 0.15))} aria-label="Zoom in"><ZoomIn size={18} /></button><button onClick={next} disabled={active.sortOrder === scenes.length - 1} aria-label="Next scene"><ChevronRight size={20} /></button></div>
         <div className="drag-hint"><MousePointer2 size={15} /> Drag to look around</div>
         {active.hotspots.map(hotspot => <button className="tour-hotspot" key={hotspot.id} style={{ left: `${50 + hotspot.yaw * 35}%`, top: `${50 + hotspot.pitch * 25}%` }} onClick={() => selectScene(hotspot.destinationId)}><span className="hotspot-pulse" /><span>{hotspot.label}</span></button>)}

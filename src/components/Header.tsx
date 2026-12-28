@@ -12,6 +12,7 @@ export function Header() {
         <nav className="desktop-nav" aria-label="Primary navigation">
           <Link href="/properties">Explore stays</Link>
           <Link href="/properties?tour=true">360° tours</Link>
+          <Link href="/customer">Guest portal</Link>
           <Link href="/owner">List your place</Link>
         </nav>
         <div className="header-actions">

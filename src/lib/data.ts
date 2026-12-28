@@ -13,6 +13,7 @@ const images = {
 };
 
 const sceneNames = ["Entrance", "Living room", "Kitchen", "Master bedroom", "Second bedroom", "Third bedroom", "Bathroom", "Balcony", "Outdoor terrace"];
+const demoPanorama = "https://www.marzipano.net/media/equirect/angra.jpg";
 
 export const alpineEscape: Property = {
   id: "property-alpine-escape",
@@ -36,7 +37,9 @@ export const alpineEscape: Property = {
   tourScenes: sceneNames.map((name, index) => ({
     id: `scene-${index + 1}`,
     name,
-    hasPanorama: false,
+    imageUrl: index < 4 ? demoPanorama : undefined,
+    hasPanorama: index < 4,
+    demoPanorama: index < 4,
     sortOrder: index,
     hotspots: index < sceneNames.length - 1 ? [{ id: `hotspot-${index + 1}`, label: `Go to ${sceneNames[index + 1]}`, destinationId: `scene-${index + 2}`, yaw: 0.42, pitch: -0.05 }] : []
   })),

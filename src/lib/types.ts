@@ -5,6 +5,7 @@ export type TourScene = {
   name: string;
   imageUrl?: string;
   hasPanorama: boolean;
+  demoPanorama?: boolean;
   sortOrder: number;
   hotspots: { id: string; label: string; destinationId: string; yaw: number; pitch: number }[];
 };
