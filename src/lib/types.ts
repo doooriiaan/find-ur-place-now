@@ -4,6 +4,9 @@ export type TourScene = {
   id: string;
   name: string;
   imageUrl?: string;
+  previewUrl?: string;
+  sourceType?: "equirect" | "cubemap";
+  levels?: { tileSize: number; size: number; fallbackOnly?: boolean }[];
   hasPanorama: boolean;
   demoPanorama?: boolean;
   sortOrder: number;

@@ -13,7 +13,12 @@ const images = {
 };
 
 const sceneNames = ["Entrance", "Living room", "Kitchen", "Master bedroom", "Second bedroom", "Third bedroom", "Bathroom", "Balcony", "Outdoor terrace"];
-const demoPanorama = "https://www.marzipano.net/media/equirect/angra.jpg";
+const demoPanoramas = [
+  "https://www.marzipano.net/media/oriente-station",
+  "https://www.marzipano.net/media/electricity-museum",
+  "https://www.marzipano.net/media/jeronimos"
+];
+const demoLevels = [{ tileSize: 256, size: 256, fallbackOnly: true }, { tileSize: 512, size: 512 }, { tileSize: 512, size: 1024 }, { tileSize: 512, size: 2048 }, { tileSize: 512, size: 4096 }];
 
 export const alpineEscape: Property = {
   id: "property-alpine-escape",
@@ -37,7 +42,10 @@ export const alpineEscape: Property = {
   tourScenes: sceneNames.map((name, index) => ({
     id: `scene-${index + 1}`,
     name,
-    imageUrl: demoPanorama,
+    imageUrl: `${demoPanoramas[index % demoPanoramas.length]}/{z}/{f}/{y}/{x}.jpg`,
+    previewUrl: `${demoPanoramas[index % demoPanoramas.length]}/preview.jpg`,
+    sourceType: "cubemap",
+    levels: demoLevels,
     hasPanorama: true,
     demoPanorama: true,
     sortOrder: index,

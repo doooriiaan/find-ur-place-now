@@ -9,6 +9,7 @@ export function TourViewer({ scenes, propertyName }: { scenes: TourScene[]; prop
   const [yaw, setYaw] = useState(0);
   const [pitch, setPitch] = useState(0);
   const [zoom, setZoom] = useState(1);
+  const [transitioning, setTransitioning] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [showMap, setShowMap] = useState(true);
   const dragStart = useRef({ x: 0, y: 0, yaw: 0, pitch: 0 });
@@ -31,12 +32,16 @@ export function TourViewer({ scenes, propertyName }: { scenes: TourScene[]; prop
       const Marzipano = (module as any).default || module;
       marzipanoMountRef.current.innerHTML = "";
       const viewer = new Marzipano.Viewer(marzipanoMountRef.current);
-      const source = Marzipano.ImageUrlSource.fromString(active.imageUrl);
-      const geometry = new Marzipano.EquirectGeometry([{ width: 4096 }]);
+      const source = active.sourceType === "cubemap"
+        ? Marzipano.ImageUrlSource.fromString(active.imageUrl, { cubeMapPreviewUrl: active.previewUrl })
+        : Marzipano.ImageUrlSource.fromString(active.imageUrl);
+      const geometry = active.sourceType === "cubemap"
+        ? new Marzipano.CubeGeometry(active.levels || [{ tileSize: 512, size: 4096 }])
+        : new Marzipano.EquirectGeometry([{ width: 4096 }]);
       const limiter = Marzipano.RectilinearView.limit.traditional(1024, 120 * Math.PI / 180);
       const view = new Marzipano.RectilinearView({ yaw: active.sortOrder === 0 ? 0 : 0.2, pitch: 0, fov: 90 * Math.PI / 180 }, limiter);
       marzipanoViewRef.current = view;
-      viewer.createScene({ source, geometry, view }).switchTo();
+      viewer.createScene({ source, geometry, view }).switchTo({ transitionDuration: 450 });
     }
     mountMarzipano().catch(() => undefined);
     return () => { disposed = true; marzipanoViewRef.current = null; if (marzipanoMountRef.current) marzipanoMountRef.current.innerHTML = ""; };
@@ -47,10 +52,13 @@ export function TourViewer({ scenes, propertyName }: { scenes: TourScene[]; prop
   }, [zoom, active]);
 
   const selectScene = (sceneId: string) => {
+    if (sceneId === activeId) return;
+    setTransitioning(true);
     setActiveId(sceneId);
     setYaw(0);
     setPitch(0);
     setZoom(1);
+    window.setTimeout(() => setTransitioning(false), 500);
   };
   const previous = () => {
     const index = scenes.findIndex(scene => scene.id === activeId);
@@ -70,6 +78,7 @@ export function TourViewer({ scenes, propertyName }: { scenes: TourScene[]; prop
         <div ref={marzipanoMountRef} className="marzipano-mount" aria-label={`${active.name} 360 degree panorama`} />
         {!active.hasPanorama && <div className="tour-empty-state"><div className="tour-empty-icon"><ScanLine size={22} /></div><p className="eyebrow">Scene ready for upload</p><h2>{active.name}</h2><p>This scene is mapped into the tour, but it does not have a genuine equirectangular panorama yet. Upload a 2:1 360° image from the owner dashboard to activate the immersive view.</p><button className="button secondary" onClick={() => selectScene(active.id)}>Keep exploring scenes</button></div>}
         <div className="tour-vignette" />
+        {transitioning && <div className="tour-transition"><ScanLine size={18} /><span>Entering {scenes.find(scene => scene.id === activeId)?.name}</span></div>}
         <div className="tour-topbar"><div><span className="tour-kicker"><Move3d size={14} /> IMMERSIVE TOUR</span><h1>{propertyName}</h1></div><div className="tour-tools"><button onClick={() => setShowMap(value => !value)} aria-label="Toggle scene map"><Map size={17} /></button><button onClick={fullscreen} aria-label="Fullscreen"><Expand size={17} /></button><button onClick={() => { setYaw(0); setPitch(0); setZoom(1); }} aria-label="Reset view"><RotateCcw size={17} /></button></div></div>
         <div className="tour-scene-label"><span>SCENE {String(active.sortOrder + 1).padStart(2, "0")}</span><strong>{active.name}</strong></div>
         {active.demoPanorama && <div className="tour-asset-note">Demo 360° asset · replace with host panorama</div>}
