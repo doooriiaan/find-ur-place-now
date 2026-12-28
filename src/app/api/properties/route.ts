@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { supabase } from "@/lib/supabase";
+import { addDemoProperty } from "@/lib/demoStore";
 
 const propertySchema = z.object({ name: z.string().min(2), type: z.string().min(2), location: z.string().min(2), description: z.string().min(10), pricePerNight: z.coerce.number().positive(), guests: z.coerce.number().int().positive(), bedrooms: z.coerce.number().int().positive(), bathrooms: z.coerce.number().int().positive(), ownerName: z.string().min(2), ownerEmail: z.string().email() });
 
@@ -13,5 +14,6 @@ export async function POST(request: Request) {
     if (error) return NextResponse.json({ error: "The business could not be saved.", details: error.message }, { status: 502 });
     return NextResponse.json({ ok: true, property: data }, { status: 201 });
   }
-  return NextResponse.json({ ok: true, property: { id: `draft-${Date.now()}`, ...parsed.data, status: "DRAFT" } }, { status: 201 });
+  const property = addDemoProperty({ id: `draft-${Date.now()}`, ...parsed.data, status: "DRAFT" });
+  return NextResponse.json({ ok: true, property }, { status: 201 });
 }

@@ -37,9 +37,9 @@ export const alpineEscape: Property = {
   tourScenes: sceneNames.map((name, index) => ({
     id: `scene-${index + 1}`,
     name,
-    imageUrl: index < 4 ? demoPanorama : undefined,
-    hasPanorama: index < 4,
-    demoPanorama: index < 4,
+    imageUrl: demoPanorama,
+    hasPanorama: true,
+    demoPanorama: true,
     sortOrder: index,
     hotspots: index < sceneNames.length - 1 ? [{ id: `hotspot-${index + 1}`, label: `Go to ${sceneNames[index + 1]}`, destinationId: `scene-${index + 2}`, yaw: 0.42, pitch: -0.05 }] : []
   })),

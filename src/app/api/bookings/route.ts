@@ -1,8 +1,23 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { supabase } from "@/lib/supabase";
+import { addDemoBooking, getDemoStore } from "@/lib/demoStore";
+import { getProperty } from "@/lib/data";
 
 const bookingSchema = z.object({ propertyId: z.string().min(1), name: z.string().min(2), email: z.string().email(), phone: z.string().min(5), checkIn: z.coerce.date(), checkOut: z.coerce.date(), guests: z.coerce.number().int().positive() }).refine(data => data.checkOut > data.checkIn, { message: "Check-out must be after check-in", path: ["checkOut"] });
+
+export async function GET(request: Request) {
+  const email = new URL(request.url).searchParams.get("email")?.toLowerCase();
+  if (supabase) {
+    let query = supabase.from("bookings").select("*").order("created_at", { ascending: false });
+    if (email) query = query.eq("email", email);
+    const { data, error } = await query;
+    if (error) return NextResponse.json({ error: "Bookings could not be loaded." }, { status: 502 });
+    return NextResponse.json({ bookings: data || [] });
+  }
+  const bookings = getDemoStore().bookings.filter(booking => !email || booking.email.toLowerCase() === email);
+  return NextResponse.json({ bookings });
+}
 
 export async function POST(request: Request) {
   const parsed = bookingSchema.safeParse(await request.json());
@@ -24,5 +39,8 @@ export async function POST(request: Request) {
     if (error) return NextResponse.json({ error: "The booking request could not be saved.", details: error.message }, { status: 502 });
     return NextResponse.json({ ok: true, booking: data }, { status: 201 });
   }
-  return NextResponse.json({ ok: true, booking: { ...parsed.data, status: "PENDING", id: `demo-${Date.now()}` } }, { status: 201 });
+  const property = getProperty(parsed.data.propertyId);
+  const nights = Math.ceil((parsed.data.checkOut.getTime() - parsed.data.checkIn.getTime()) / 86400000);
+  const booking = addDemoBooking({ id: `demo-${Date.now()}`, propertyId: parsed.data.propertyId, propertyName: property?.name || "New property", name: parsed.data.name, email: parsed.data.email, phone: parsed.data.phone, checkIn: parsed.data.checkIn.toISOString().slice(0, 10), checkOut: parsed.data.checkOut.toISOString().slice(0, 10), guests: parsed.data.guests, total: nights * (property?.price || 0), status: "PENDING", createdAt: new Date().toISOString() });
+  return NextResponse.json({ ok: true, booking }, { status: 201 });
 }
