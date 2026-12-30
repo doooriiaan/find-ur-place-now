@@ -22,7 +22,8 @@ export function TourViewer({ scenes, propertyName }: { scenes: TourScene[]; prop
     build().catch(() => undefined);
     return () => { disposed = true; if (timer.current) window.clearTimeout(timer.current); runtimes.current.clear(); viewerRef.current?.destroy?.(); viewerRef.current = null; if (mountRef.current) mountRef.current.innerHTML = ""; };
   }, [scenes]);
-  useEffect(() => { const runtime = active ? runtimes.current.get(active.id) : undefined; if (!runtime) return; runtime.view.setParameters({ ...runtime.initial, fov: runtime.initial.fov / zoom }); runtime.scene.switchTo({ transitionDuration: 550 }); }, [activeId, active, zoom]);
+  useEffect(() => { const runtime = active ? runtimes.current.get(active.id) : undefined; if (!runtime) return; runtime.view.setParameters(runtime.initial); runtime.scene.switchTo({ transitionDuration: 550 }); }, [activeId, active]);
+  useEffect(() => { const runtime = active ? runtimes.current.get(active.id) : undefined; if (!runtime) return; runtime.view.setFov(runtime.initial.fov / zoom); }, [activeId, active, zoom]);
   useEffect(() => { const onKey = (event: KeyboardEvent) => { if (event.key === "ArrowLeft") turn(-1); if (event.key === "ArrowRight") turn(1); }; window.addEventListener("keydown", onKey); return () => window.removeEventListener("keydown", onKey); }, [activeId]);
   const turn = (direction: -1 | 1) => { const runtime = active ? runtimes.current.get(active.id) : undefined; runtime?.view.offsetYaw(direction * Math.PI / 4); };
   const selectScene = (id: string) => { if (id === activeId) return; setTransitioning(true); setActiveId(id); setZoom(1); if (timer.current) window.clearTimeout(timer.current); timer.current = window.setTimeout(() => setTransitioning(false), 650); };
