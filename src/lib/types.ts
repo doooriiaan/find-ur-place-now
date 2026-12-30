@@ -9,7 +9,7 @@ export type TourScene = {
   sourceType?: "equirect" | "cubemap";
   levels?: { tileSize: number; size: number; fallbackOnly?: boolean }[];
   hasPanorama: boolean;
-  demoPanorama?: boolean;
+  initialYaw?: number;
   sortOrder: number;
   hotspots: { id: string; label: string; destinationId: string; yaw: number; pitch: number }[];
 };
