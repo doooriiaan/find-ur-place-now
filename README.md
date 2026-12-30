@@ -33,6 +33,7 @@ The visitor portal is protected by a visitor session. The admin portal is protec
 - Visitor: browse the catalog, open a listing, enter the 360° walkthrough and move between connected rooms.
 - Tour: mouse/touch drag, keyboard arrows, visible left/right 45° controls, zoom, reset, fullscreen, scene map and next-room hotspots.
 - The test listing uses six different 2:1 panoramas in `public/tours/house-*.jpg` (entrance, living room, kitchen, bedroom, bathroom and terrace). They are downscaled CC0 tonemapped panoramas from Poly Haven for a realistic local test.
+- Asset credits: [Poly Haven](https://polyhaven.com/) entries including [Kiara Interior](https://polyhaven.com/a/kiara_interior), [Lebombo](https://polyhaven.com/a/lebombo), [Lythwood Room](https://polyhaven.com/a/lythwood_room), [Bathroom](https://polyhaven.com/a/bathroom) and [Relax Inn Seaview Suite](https://polyhaven.com/a/relax_inn_seaview_suite).
 
 ## Production note
 
