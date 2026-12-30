@@ -1,60 +1,39 @@
 # Find ur place now
 
-Find ur place now is a Next.js real-estate and short-stay platform with a connected 360° tour workflow. The current build includes a polished public site, property discovery, property detail pages, a Marzipano-compatible tour viewer, booking requests, owner workspace, admin overview, and a PostgreSQL/Supabase-ready data model.
+A focused real-estate demo with two portals and a real Marzipano 360° walkthrough.
 
-## Run locally
+## Stack
+
+- Next.js 15 + React 19 + TypeScript
+- Marzipano for equirectangular 360° scenes
+- Browser localStorage for the runnable demo data/auth (swap this for Supabase/Postgres when moving to production)
+- CSS responsive layout for desktop and mobile
+
+## Run it
 
 ```bash
 npm install
-npx prisma generate
 npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000).
 
-The public experience works with the seeded demo data without credentials. Copy `.env.example` to `.env.local` when connecting a real environment.
+## Demo access
 
-## Free production stack
+- Admin portal: `admin@findurplace.com` / `admin123`
+- Visitor portal: `guest@findurplace.com` / `guest123`
 
-- Next.js App Router and TypeScript
-- Supabase Postgres and Storage using the `@supabase/supabase-js` client
-- Marzipano for genuine equirectangular 360° panoramas
-- Vercel for deployment
-- Prisma schema and seed script for the relational model
+The visitor portal is protected by a visitor session. The admin portal is protected by an admin session. New visitors can register from `/register`.
 
-`prisma/schema.prisma` is the source-of-truth relational model. It can point at a Supabase Postgres database through `DATABASE_URL`. `src/lib/supabase.ts` provides the Supabase client when `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` are present.
+## What works
 
-## Environment variables
+- Admin: create, edit and remove property listings.
+- Admin: choose exactly one reservation route per listing: Airbnb URL or WhatsApp number.
+- Admin: add the rooms in the walkthrough order and provide an equirectangular panorama URL for every scene.
+- Visitor: browse the catalog, open a listing, enter the 360° walkthrough and move between connected rooms.
+- Tour: mouse/touch drag, keyboard arrows, visible left/right 45° controls, zoom, reset, fullscreen, scene map and next-room hotspots.
+- The test listing uses the included 2:1 panorama at `public/tours/alpine-escape-house.png`.
 
-```env
-DATABASE_URL="postgresql://..."
-NEXTAUTH_SECRET="a-long-random-string"
-NEXTAUTH_URL="http://localhost:3000"
-NEXT_PUBLIC_SUPABASE_URL="https://your-project.supabase.co"
-NEXT_PUBLIC_SUPABASE_ANON_KEY="your-anon-key"
-```
+## Production note
 
-For Supabase Storage, create a public bucket named `property-media`, then use the owner upload workflow to store normal photos and 2:1 equirectangular panorama images. The tour deliberately keeps scenes in a clear `Upload needed` state until a genuine panorama is attached, so ordinary photographs are never presented as fake 360° content.
-
-## Important routes
-
-- `/` public homepage
-- `/properties` searchable property catalog
-- `/properties/alpine-escape-mountain-house` demo property detail page
-- `/tour/alpine-escape-mountain-house` connected tour scene experience
-- `/owner` owner workspace with photo, panorama, scene graph and pricing views
-- `/admin` platform admin overview
-- `/admin/businesses/new` admin business onboarding form
-- `/admin/bookings` admin booking request management with accept/decline actions
-- `/customer` guest portal for villa and cabin reservations
-- `/customer/bookings` guest request lookup by email
-- `/api/bookings` validated booking request endpoint
-- `/api/properties` validated business draft endpoint
-
-## Verification
-
-```bash
-npm run build
-```
-
-The test catalog intentionally contains one place, Alpine Escape Mountain House. The admin onboarding form lets you choose one or more reservation methods per place, including direct booking requests, WhatsApp, Airbnb and Booking.com. Without Supabase credentials, the demo uses an in-memory test store seeded with one booking so the admin and guest workflows can be tested immediately. Connecting Supabase credentials makes those records persistent and is the deployment step for real auth, uploads and booking records.
+This implementation intentionally uses localStorage so the complete flow runs without paid services or environment variables. For production, replace `src/lib/appStore.ts` with Supabase Auth + Postgres and store uploaded panoramas in Supabase Storage. The UI and data shape are already separated around listings, reservation route and ordered tour scenes.

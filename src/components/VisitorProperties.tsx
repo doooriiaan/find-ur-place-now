@@ -1,0 +1,14 @@
+"use client";
+
+import Link from "next/link";
+import { ArrowRight, BedDouble, MapPin, MessageCircle, ScanLine, Star, Users } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { getProperties, Property } from "@/lib/appStore";
+
+export function VisitorProperties() {
+  const [properties, setProperties] = useState<Property[]>([]);
+  const [query, setQuery] = useState("");
+  useEffect(() => setProperties(getProperties()), []);
+  const filtered = useMemo(() => properties.filter(property => `${property.name} ${property.location} ${property.type}`.toLowerCase().includes(query.toLowerCase())), [properties, query]);
+  return <main className="visitor-page"><section className="visitor-hero"><div><span className="fresh-kicker">VISITOR PORTAL</span><h1>Choose a place.<br /><em>Then step inside.</em></h1><p>Browse verified demo listings with a connected 360° path through the entire property.</p></div><div className="visitor-hero-stat"><ScanLine size={19} /><strong>{properties.length} live {properties.length === 1 ? "listing" : "listings"}</strong><small>Every property can carry its own room path and reservation route.</small></div></section><section className="visitor-content"><div className="visitor-toolbar"><div><span className="fresh-kicker dark">AVAILABLE NOW</span><h2>Explore stays</h2></div><label className="visitor-search"><MapPin size={16} /><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Search location or property" /></label></div>{filtered.length === 0 ? <div className="portal-empty"><h3>No listing found</h3><p>Try another location or ask the admin to add a property.</p></div> : <div className="visitor-grid">{filtered.map(property => <article className="visitor-card" key={property.id}><Link href={`/properties/${property.slug}`} className="visitor-card-image"><img src={property.images[0]} alt={property.name} /><span><ScanLine size={14} /> {property.tourScenes.length} room tour</span></Link><div className="visitor-card-body"><div className="visitor-card-title"><div><h3>{property.name}</h3><p><MapPin size={13} /> {property.location}</p></div><span className="visitor-rating"><Star size={13} fill="currentColor" /> {property.rating}</span></div><p className="visitor-card-copy">{property.description}</p><div className="visitor-card-meta"><span><BedDouble size={14} /> {property.bedrooms} beds</span><span><Users size={14} /> {property.guests} guests</span><span className={property.reservationMethod === "whatsapp" ? "route whatsapp" : "route"}>{property.reservationMethod === "whatsapp" ? <MessageCircle size={13} /> : <span className="airbnb-mark">A</span>} {property.reservationMethod === "whatsapp" ? "WhatsApp" : "Airbnb"}</span></div><Link href={`/properties/${property.slug}`} className="visitor-card-link">View property <ArrowRight size={15} /></Link></div></article>)}</div>}</section></main>;
+}

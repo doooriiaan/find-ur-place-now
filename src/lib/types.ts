@@ -40,4 +40,8 @@ export type Property = {
   bookingUrl?: string;
   reservationMethods: ReservationMethod[];
   primaryReservationMethod: ReservationMethod;
+  /** The two supported visitor checkout routes for the new portal. */
+  reservationMethod?: "airbnb" | "whatsapp";
+  whatsappNumber?: string;
+  reservationUrl?: string;
 };

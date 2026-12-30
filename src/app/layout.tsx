@@ -3,8 +3,8 @@ import "./globals.css";
 import { Header } from "@/components/Header";
 
 export const metadata: Metadata = {
-  title: "Find ur place now | Stays with a sense of place",
-  description: "Discover considered homes, cabins and villas with a better way to look around.",
+  title: "Find ur place now | Real homes, real walkthroughs",
+  description: "A two-portal real estate platform with connected 360° property walkthroughs.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
