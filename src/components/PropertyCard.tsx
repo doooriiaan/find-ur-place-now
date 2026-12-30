@@ -4,10 +4,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, Heart, MapPin, ScanLine, Star } from "lucide-react";
 import { Property } from "@/lib/types";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 export function PropertyCard({ property, featured = false }: { property: Property; featured?: boolean }) {
   const [saved, setSaved] = useState(false);
+  useEffect(() => {
+    const current = JSON.parse(window.localStorage.getItem("find-ur-place-now:favorites") || "[]") as string[];
+    setSaved(current.includes(property.id));
+  }, [property.id]);
   const toggleSaved = () => { setSaved(value => !value); if (typeof window !== "undefined") { const key = "find-ur-place-now:favorites"; const current = JSON.parse(window.localStorage.getItem(key) || "[]") as string[]; const next = current.includes(property.id) ? current.filter(id => id !== property.id) : [...current, property.id]; window.localStorage.setItem(key, JSON.stringify(next)); } };
   return (
     <article className={`property-card ${featured ? "featured-card" : ""}`}>
