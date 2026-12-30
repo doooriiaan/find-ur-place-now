@@ -54,6 +54,12 @@ export function TourViewer({ scenes, propertyName }: { scenes: TourScene[]; prop
     if (!runtime) return;
     runtime.view.setParameters({ ...runtime.initialView, fov: runtime.initialView.fov / zoom });
     runtime.scene.switchTo({ transitionDuration: 450 });
+  }, [activeId, active]);
+
+  useEffect(() => {
+    const runtime = active ? runtimeRef.current.get(active.id) : undefined;
+    if (!runtime) return;
+    runtime.view.setFov(runtime.initialView.fov / zoom);
   }, [activeId, active, zoom]);
 
   const selectScene = (sceneId: string) => {
@@ -64,17 +70,17 @@ export function TourViewer({ scenes, propertyName }: { scenes: TourScene[]; prop
     setZoom(1);
     transitionTimerRef.current = window.setTimeout(() => setTransitioning(false), 600);
   };
-  const move = (direction: -1 | 1) => {
-    const index = scenes.findIndex(scene => scene.id === activeId);
-    selectScene(scenes[Math.max(0, Math.min(scenes.length - 1, index + direction))].id);
-  };
   const resetView = () => {
     if (!active) return;
     setZoom(1);
     runtimeRef.current.get(active.id)?.view.setParameters(runtimeRef.current.get(active.id)?.initialView);
   };
+  const turnView = (direction: -1 | 1) => {
+    if (!active) return;
+    runtimeRef.current.get(active.id)?.view.offsetYaw(direction * Math.PI / 4);
+  };
   const fullscreen = () => document.documentElement.requestFullscreen?.();
 
   if (!active) return null;
-  return <section className="tour-shell"><div className="tour-stage"><div ref={mountRef} className="marzipano-mount" aria-label={`${active.name} 360 degree panorama`} />{!active.hasPanorama && <div className="tour-empty-state"><div className="tour-empty-icon"><ScanLine size={22} /></div><p className="eyebrow">Scene ready for upload</p><h2>{active.name}</h2><p>Upload a genuine equirectangular 2:1 image from the owner portal to activate this scene.</p></div>}<div className="tour-vignette" />{transitioning && <div className="tour-transition"><ScanLine size={18} /><span>Entering {active.name}</span></div>}<div className="tour-topbar"><div><span className="tour-kicker"><Move3d size={14} /> IMMERSIVE TOUR</span><h1>{propertyName}</h1></div><div className="tour-tools"><button onClick={() => setShowMap(value => !value)} aria-label="Toggle scene map"><MapIcon size={17} /></button><button onClick={fullscreen} aria-label="Fullscreen"><Expand size={17} /></button><button onClick={resetView} aria-label="Reset view"><RotateCcw size={17} /></button></div></div><div className="tour-scene-label"><span>SCENE {String(active.sortOrder + 1).padStart(2, "0")}</span><strong>{active.name}</strong></div><div className="tour-controls"><button onClick={() => move(-1)} disabled={active.sortOrder === 0} aria-label="Previous scene"><ChevronLeft size={20} /></button><button onClick={() => setZoom(value => Math.max(1, value - 0.15))} aria-label="Zoom out"><ZoomOut size={18} /></button><span className="zoom-label">{Math.round(zoom * 100)}%</span><button onClick={() => setZoom(value => Math.min(2.5, value + 0.15))} aria-label="Zoom in"><ZoomIn size={18} /></button><button onClick={() => move(1)} disabled={active.sortOrder === scenes.length - 1} aria-label="Next scene"><ChevronRight size={20} /></button></div>{active.hotspots.map(hotspot => <button className="tour-hotspot" key={hotspot.id} onClick={() => selectScene(hotspot.destinationId)}><span className="hotspot-pulse" /><span>{hotspot.label}</span></button>)}</div>{showMap && <aside className="scene-map"><div className="scene-map-head"><div><span className="eyebrow">CONNECTED SCENES</span><h3>Walk through the house</h3></div><Info size={17} /></div><div className="scene-list">{scenes.map(scene => <button className={`scene-list-item ${scene.id === active.id ? "active" : ""}`} onClick={() => selectScene(scene.id)} key={scene.id}><span className="scene-number">{String(scene.sortOrder + 1).padStart(2, "0")}</span><span><strong>{scene.name}</strong><small>{scene.hasPanorama ? "360° panorama" : "Upload needed"}</small></span><span className={`scene-dot ${scene.hasPanorama ? "ready" : "pending"}`} /></button>)}</div><p className="scene-map-note">Each click switches the Marzipano scene and keeps the connected house views in the same 360° capture.</p></aside>}</section>;
+  return <section className="tour-shell"><div className="tour-stage"><div ref={mountRef} className="marzipano-mount" aria-label={`${active.name} 360 degree panorama`} />{!active.hasPanorama && <div className="tour-empty-state"><div className="tour-empty-icon"><ScanLine size={22} /></div><p className="eyebrow">Scene ready for upload</p><h2>{active.name}</h2><p>Upload a genuine equirectangular 2:1 image from the owner portal to activate this scene.</p></div>}<div className="tour-vignette" />{transitioning && <div className="tour-transition"><ScanLine size={18} /><span>Entering {active.name}</span></div>}<div className="tour-topbar"><div><span className="tour-kicker"><Move3d size={14} /> IMMERSIVE TOUR</span><h1>{propertyName}</h1></div><div className="tour-tools"><button onClick={() => setShowMap(value => !value)} aria-label="Toggle scene map"><MapIcon size={17} /></button><button onClick={fullscreen} aria-label="Fullscreen"><Expand size={17} /></button><button onClick={resetView} aria-label="Reset view"><RotateCcw size={17} /></button></div></div><div className="tour-scene-label"><span>SCENE {String(active.sortOrder + 1).padStart(2, "0")}</span><strong>{active.name}</strong></div><div className="tour-controls"><button onClick={() => turnView(-1)} aria-label="Look left" title="Look left"><ChevronLeft size={20} /></button><button onClick={() => setZoom(value => Math.max(1, value - 0.15))} aria-label="Zoom out"><ZoomOut size={18} /></button><span className="zoom-label">{Math.round(zoom * 100)}%</span><button onClick={() => setZoom(value => Math.min(2.5, value + 0.15))} aria-label="Zoom in"><ZoomIn size={18} /></button><button onClick={() => turnView(1)} aria-label="Look right" title="Look right"><ChevronRight size={20} /></button></div>{active.hotspots.map(hotspot => <button className="tour-hotspot" key={hotspot.id} onClick={() => selectScene(hotspot.destinationId)}><span className="hotspot-pulse" /><span>{hotspot.label}</span></button>)}</div>{showMap && <aside className="scene-map"><div className="scene-map-head"><div><span className="eyebrow">CONNECTED SCENES</span><h3>Walk through the house</h3></div><Info size={17} /></div><div className="scene-list">{scenes.map(scene => <button className={`scene-list-item ${scene.id === active.id ? "active" : ""}`} onClick={() => selectScene(scene.id)} key={scene.id}><span className="scene-number">{String(scene.sortOrder + 1).padStart(2, "0")}</span><span><strong>{scene.name}</strong><small>{scene.hasPanorama ? "360° panorama" : "Upload needed"}</small></span><span className={`scene-dot ${scene.hasPanorama ? "ready" : "pending"}`} /></button>)}</div><p className="scene-map-note">Left and right buttons rotate the 360° view. Select a connected scene or hotspot to walk to the next area.</p></aside>}</section>;
 }
