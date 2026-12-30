@@ -101,6 +101,39 @@ export function removeProperty(id: string) {
   saveProperties(next);
 }
 
+export function propertyPayload(property: Property) {
+  return {
+    id: property.id,
+    slug: property.slug,
+    name: property.name,
+    type: property.type,
+    location: property.location,
+    description: property.description,
+    price: property.price,
+    guests: property.guests,
+    bedrooms: property.bedrooms,
+    bathrooms: property.bathrooms,
+    sizeSqm: property.sizeSqm,
+    ownerName: property.owner.name,
+    ownerEmail: "admin@findurplace.com",
+    reservationMethod: property.reservationMethod || (property.primaryReservationMethod === "airbnb" ? "airbnb" : "whatsapp"),
+    reservationUrl: property.reservationUrl || property.airbnbUrl || "",
+    whatsappNumber: property.whatsappNumber || property.owner.whatsapp,
+    images: property.images,
+    amenities: property.amenities,
+    tourScenes: property.tourScenes
+  };
+}
+
+export async function loadCatalogFromDatabase(slug?: string) {
+  try {
+    const response = await fetch(`/api/catalog${slug ? `?slug=${encodeURIComponent(slug)}` : ""}`, { cache: "no-store" });
+    if (!response.ok) return { databaseEnabled: false, properties: [] as Property[] };
+    const data = await response.json() as { databaseEnabled?: boolean; properties?: Property[] };
+    return { databaseEnabled: Boolean(data.databaseEnabled), properties: data.properties || [] };
+  } catch { return { databaseEnabled: false, properties: [] as Property[] }; }
+}
+
 export function getUsers(): AppUser[] {
   if (!canUseStorage()) return defaultUsers;
   const raw = window.localStorage.getItem(USERS_KEY);

@@ -61,6 +61,7 @@ model Property {
   whatsapp          String?
   airbnbUrl         String?
   bookingUrl        String?
+  reservationUrl     String?
   reservationMethods String[] @default(["direct"])
   primaryReservationMethod String @default("direct")
   images            PropertyImage[]
@@ -112,6 +113,8 @@ model TourScene {
   property       Property      @relation(fields: [propertyId], references: [id], onDelete: Cascade)
   name           String
   imageUrl       String?
+  sourceType     String        @default("equirect")
+  hasPanorama    Boolean       @default(false)
   initialYaw     Float         @default(0)
   initialPitch   Float         @default(0)
   initialFov     Float         @default(90)

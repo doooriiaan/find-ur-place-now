@@ -22,7 +22,7 @@ export function SearchBar({ compact = false }: { compact?: boolean }) {
       <label className="search-field"><CalendarDays size={17} /><span><small>When</small><input type="text" placeholder="Add dates" /></span></label>
       <label className="search-field"><UsersRound size={17} /><span><small>Guests</small><select value={guests} onChange={event => setGuests(event.target.value)}><option value="1">1 guest</option><option value="2">2 guests</option><option value="4">4 guests</option><option value="6">6 guests</option><option value="8">8 guests</option></select></span></label>
       <button className="search-submit" type="submit"><Search size={19} /><span>Search</span></button>
-      <button className="filter-submit" type="button" aria-label="More filters"><SlidersHorizontal size={18} /></button>
+      <button className="filter-submit" type="button" aria-label="More filters" onClick={() => router.push("/properties?tour=true")}><SlidersHorizontal size={18} /></button>
     </form>
   );
 }
