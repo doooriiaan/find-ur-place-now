@@ -61,6 +61,8 @@ model Property {
   whatsapp          String?
   airbnbUrl         String?
   bookingUrl        String?
+  reservationMethods String[] @default(["direct"])
+  primaryReservationMethod String @default("direct")
   images            PropertyImage[]
   amenities         PropertyAmenity[]
   scenes            TourScene[]

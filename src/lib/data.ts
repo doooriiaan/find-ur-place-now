@@ -54,83 +54,12 @@ export const alpineEscape: Property = {
   owner: { name: "Alpine Hosts", initials: "AH", phone: "+383 44 555 010", whatsapp: "38344555010" },
   coordinates: { lat: 42.2003, lng: 21.0261 },
   airbnbUrl: "https://www.airbnb.com/",
-  bookingUrl: "https://www.booking.com/"
+  bookingUrl: "https://www.booking.com/",
+  reservationMethods: ["direct", "whatsapp", "airbnb", "booking"],
+  primaryReservationMethod: "direct"
 };
 
-export const properties: Property[] = [
-  alpineEscape,
-  {
-    ...alpineEscape,
-    id: "property-city-light",
-    slug: "city-light-loft",
-    name: "City Light Loft",
-    location: "Prishtina, Kosovo",
-    region: "Central district",
-    type: "Apartment",
-    price: 92,
-    rating: 4.88,
-    reviews: 64,
-    guests: 4,
-    bedrooms: 2,
-    bathrooms: 1,
-    sizeSqm: 86,
-    description: "A light-filled loft with a quiet courtyard, walkable cafés and everything you need for a design-forward city stay.",
-    images: [images.apartment, images.living, images.terrace],
-    amenities: ["City views", "Fast Wi-Fi", "Workspace", "Elevator", "Air conditioning"],
-    featured: true,
-    hasTour: false,
-    tourScenes: [],
-    owner: { name: "Mira Studio", initials: "MS", phone: "+383 44 555 020", whatsapp: "38344555020" },
-    coordinates: { lat: 42.6629, lng: 21.1655 }
-  },
-  {
-    ...alpineEscape,
-    id: "property-lake-villa",
-    slug: "lake-view-villa",
-    name: "Lake View Villa",
-    location: "Liqenat, Kosovo",
-    region: "Western lakes",
-    type: "Villa",
-    price: 240,
-    rating: 4.92,
-    reviews: 41,
-    guests: 6,
-    bedrooms: 3,
-    bathrooms: 2,
-    sizeSqm: 204,
-    description: "A sculptural villa on the water with quiet rooms, long lunches and a terrace designed for golden hour.",
-    images: [images.villa, images.terrace, images.mountain2],
-    amenities: ["Lake access", "Outdoor dining", "Private parking", "Fireplace", "Fast Wi-Fi"],
-    featured: true,
-    hasTour: false,
-    tourScenes: [],
-    owner: { name: "Lake House Co.", initials: "LH", phone: "+383 44 555 030", whatsapp: "38344555030" },
-    coordinates: { lat: 42.52, lng: 20.08 }
-  },
-  {
-    ...alpineEscape,
-    id: "property-pine-cabin",
-    slug: "pine-ridge-cabin",
-    name: "Pine Ridge Cabin",
-    location: "Rugova, Kosovo",
-    region: "Rugova Valley",
-    type: "Cabin",
-    price: 128,
-    rating: 4.9,
-    reviews: 19,
-    guests: 4,
-    bedrooms: 2,
-    bathrooms: 1,
-    sizeSqm: 74,
-    description: "A compact cabin for trail days and slow evenings, tucked into the pines at the edge of Rugova Valley.",
-    images: [images.cabin, images.mountain, images.bedroom],
-    amenities: ["Trail access", "Fireplace", "Wood-fired sauna", "Parking", "Pet friendly"],
-    hasTour: false,
-    tourScenes: [],
-    owner: { name: "Pine Ridge", initials: "PR", phone: "+383 44 555 040", whatsapp: "38344555040" },
-    coordinates: { lat: 42.67, lng: 20.1 }
-  }
-];
+export const properties: Property[] = [alpineEscape];
 
 export function getProperty(slug: string) {
   return properties.find(property => property.slug === slug);

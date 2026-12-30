@@ -1,4 +1,5 @@
 export type PropertyType = "Mountain house" | "Apartment" | "Villa" | "Cabin";
+export type ReservationMethod = "direct" | "whatsapp" | "airbnb" | "booking";
 
 export type TourScene = {
   id: string;
@@ -37,4 +38,6 @@ export type Property = {
   coordinates: { lat: number; lng: number };
   airbnbUrl?: string;
   bookingUrl?: string;
+  reservationMethods: ReservationMethod[];
+  primaryReservationMethod: ReservationMethod;
 };

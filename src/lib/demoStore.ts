@@ -13,8 +13,10 @@ export type DemoBooking = {
   createdAt: string;
 };
 
-type DemoProperty = { id: string; name: string; type: string; location: string; description: string; pricePerNight: number; guests: number; bedrooms: number; bathrooms: number; ownerName: string; ownerEmail: string; status: "DRAFT" | "PUBLISHED" };
-type DemoStore = { bookings: DemoBooking[]; properties: DemoProperty[] };
+import { ReservationMethod } from "./types";
+
+export type DemoProperty = { id: string; name: string; type: string; location: string; description: string; pricePerNight: number; guests: number; bedrooms: number; bathrooms: number; ownerName: string; ownerEmail: string; status: "DRAFT" | "PUBLISHED"; reservationMethods: ReservationMethod[]; primaryReservationMethod: ReservationMethod };
+type DemoStore = { bookings: DemoBooking[]; properties: DemoProperty[]; removedPropertyIds: string[] };
 
 const storeKey = "__findUrPlaceDemoStore";
 const globalStore = globalThis as unknown as Record<string, DemoStore | undefined>;
@@ -22,7 +24,8 @@ const globalStore = globalThis as unknown as Record<string, DemoStore | undefine
 export function getDemoStore(): DemoStore {
   if (!globalStore[storeKey]) globalStore[storeKey] = {
     bookings: [{ id: "demo-booking-001", propertyId: "property-alpine-escape", propertyName: "Alpine Escape Mountain House", name: "Jonas Müller", email: "jonas@example.com", phone: "+49 151 555 2020", checkIn: "2025-06-14", checkOut: "2025-06-17", guests: 4, total: 540, status: "PENDING", createdAt: new Date().toISOString() }],
-    properties: []
+    properties: [],
+    removedPropertyIds: []
   };
   return globalStore[storeKey]!;
 }
@@ -35,4 +38,10 @@ export function addDemoBooking(booking: DemoBooking) {
 export function addDemoProperty(property: DemoProperty) {
   getDemoStore().properties.unshift(property);
   return property;
+}
+
+export function removeDemoProperty(id: string) {
+  const store = getDemoStore();
+  if (!store.removedPropertyIds.includes(id)) store.removedPropertyIds.push(id);
+  store.properties = store.properties.filter(property => property.id !== id);
 }

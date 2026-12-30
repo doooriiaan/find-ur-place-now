@@ -57,4 +57,4 @@ For Supabase Storage, create a public bucket named `property-media`, then use th
 npm run build
 ```
 
-The build is currently passing. The booking endpoint validates dates, guest count and contact fields with Zod and returns a pending request. Without Supabase credentials, the demo uses an in-memory test store seeded with one booking so the admin and guest workflows can be tested immediately. Connecting Supabase credentials makes those records persistent and is the deployment step for real auth, uploads and booking records.
+The test catalog intentionally contains one place, Alpine Escape Mountain House. The admin onboarding form lets you choose one or more reservation methods per place, including direct booking requests, WhatsApp, Airbnb and Booking.com. Without Supabase credentials, the demo uses an in-memory test store seeded with one booking so the admin and guest workflows can be tested immediately. Connecting Supabase credentials makes those records persistent and is the deployment step for real auth, uploads and booking records.
