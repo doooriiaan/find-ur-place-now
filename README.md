@@ -32,7 +32,7 @@ The visitor portal is protected by a visitor session. The admin portal is protec
 - Admin: add the rooms in the walkthrough order and provide an equirectangular panorama URL for every scene.
 - Visitor: browse the catalog, open a listing, enter the 360° walkthrough and move between connected rooms.
 - Tour: mouse/touch drag, keyboard arrows, visible left/right 45° controls, zoom, reset, fullscreen, scene map and next-room hotspots.
-- The test listing uses the included 2:1 panorama at `public/tours/alpine-escape-house.png`.
+- The test listing uses six different 2:1 panoramas in `public/tours/house-*.jpg` (entrance, living room, kitchen, bedroom, bathroom and terrace). They are downscaled CC0 tonemapped panoramas from Poly Haven for a realistic local test.
 
 ## Production note
 

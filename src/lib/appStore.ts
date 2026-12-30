@@ -5,20 +5,28 @@ export type UserRole = "admin" | "visitor";
 export type AppUser = { id: string; name: string; email: string; password: string; role: UserRole };
 export type Session = Omit<AppUser, "password">;
 
-const PROPERTY_KEY = "find-ur-place-now:properties:v2";
+const PROPERTY_KEY = "find-ur-place-now:properties:v3";
 const USERS_KEY = "find-ur-place-now:users:v2";
 const SESSION_KEY = "find-ur-place-now:session:v2";
 
-export const panoramaAsset = "/tours/alpine-escape-house.png";
+export const panoramaAsset = "/tours/house-living-room.jpg";
 
-const roomNames = ["Entrance", "Living room", "Kitchen", "Master bedroom", "Second bedroom", "Bathroom", "Balcony", "Outdoor terrace"];
-const roomYaws = [-2.75, -2.05, -1.2, -0.35, 0.55, 1.35, 2.1, 2.75];
+const roomNames = ["Entrance hall", "Living room", "Kitchen & dining", "Master bedroom", "Bathroom", "Terrace suite"];
+const roomYaws = [-1.85, -0.9, 0.05, 0.95, 1.85, 2.65];
+const roomAssets = [
+  "/tours/house-entrance.jpg",
+  "/tours/house-living-room.jpg",
+  "/tours/house-kitchen.jpg",
+  "/tours/house-master-bedroom.jpg",
+  "/tours/house-bathroom.jpg",
+  "/tours/house-terrace.jpg"
+];
 
 function buildScenes(): TourScene[] {
   return roomNames.map((name, index) => ({
     id: `alpine-scene-${index + 1}`,
     name,
-    imageUrl: panoramaAsset,
+    imageUrl: roomAssets[index],
     sourceType: "equirect",
     hasPanorama: true,
     initialYaw: roomYaws[index],
@@ -32,7 +40,7 @@ function buildScenes(): TourScene[] {
 export const demoProperty: Property = {
   id: "property-alpine-escape",
   slug: "alpine-escape-mountain-house",
-  name: "Alpine Escape Mountain House",
+  name: "Alpine Escape Full House",
   location: "Brezovica, Kosovo",
   region: "Šar Mountains",
   type: "Mountain house",
@@ -43,8 +51,8 @@ export const demoProperty: Property = {
   bedrooms: 3,
   bathrooms: 2,
   sizeSqm: 168,
-  description: "A bright open-plan mountain house with sleeping corners, a fully equipped kitchen, a wood stove and a wide view of the Šar Mountains. Use the connected tour to turn around, then move through each marked area of the home.",
-  images: [panoramaAsset, panoramaAsset, panoramaAsset],
+  description: "A complete six-stop virtual house test: entrance hall, living room, kitchen, bedroom, bathroom and terrace suite. Every stop is a real 2:1 equirectangular panorama so the visitor sees a different room when walking forward.",
+  images: [roomAssets[1], roomAssets[2], roomAssets[3]],
   amenities: ["Mountain views", "Wood stove", "Fully equipped kitchen", "Private parking", "Fast Wi-Fi", "Central heating", "Outdoor terrace", "Washer & dryer"],
   featured: true,
   hasTour: true,
