@@ -1,5 +1,5 @@
 const base = process.env.BASE_URL || "http://localhost:3000";
-const routes = ["/", "/login", "/register", "/properties", "/admin", "/admin/properties/new", "/tour/alpine-escape-mountain-house", "/api/catalog"];
+const routes = ["/", "/login", "/register", "/properties", "/properties?tour=true", "/properties?favorites=true", "/admin", "/admin/bookings", "/admin/properties/new", "/tour/alpine-escape-mountain-house", "/api/catalog"];
 const failures = [];
 for (const route of routes) {
   try {

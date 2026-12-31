@@ -1,16 +1,36 @@
 "use client";
 
 import Link from "next/link";
-import { CalendarCheck2, Check, ChevronLeft, Clock3, Mail, MessageCircle, Phone, X } from "lucide-react";
+import { CalendarCheck2, Check, Clock3, Mail, MessageCircle, Phone, X } from "lucide-react";
 import { useEffect, useState } from "react";
+import { AdminNav } from "@/components/AdminNav";
 
-type Booking = { id: string; propertyName?: string; property_id?: string; name: string; email: string; phone: string; checkIn?: string; checkOut?: string; check_in?: string; check_out?: string; guests: number; total?: number; status: string };
+type Booking = { id: string; propertyName?: string; name: string; email: string; phone: string; checkIn?: string; checkOut?: string; check_in?: string; check_out?: string; guests: number; total?: number; status: string };
 
 export default function AdminBookingsPage() {
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [loading, setLoading] = useState(true);
-  const load = async () => { setLoading(true); const response = await fetch("/api/bookings"); const data = await response.json(); setBookings(data.bookings || []); setLoading(false); };
+  const [refreshing, setRefreshing] = useState(false);
+
+  const load = async () => {
+    setRefreshing(true);
+    const response = await fetch("/api/bookings", { cache: "no-store" });
+    const data = await response.json().catch(() => ({}));
+    setBookings(data.bookings || []);
+    setLoading(false);
+    setRefreshing(false);
+  };
+
   useEffect(() => { load(); }, []);
-  const update = async (id: string, status: "CONFIRMED" | "DECLINED") => { await fetch(`/api/bookings/${id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ status }) }); await load(); };
-  return <main className="dashboard-page"><div className="dashboard-shell"><aside className="dashboard-sidebar admin-sidebar"><Link href="/" className="brand dashboard-brand"><span className="brand-mark">F</span><span>Find ur place <em>now</em></span></Link><div className="admin-label">PLATFORM ADMIN</div><nav className="dashboard-nav"><Link href="/admin"><CalendarCheck2 size={16} />Overview</Link><Link href="/admin/businesses/new"><CalendarCheck2 size={16} />Businesses</Link><Link className="active" href="/admin/bookings"><CalendarCheck2 size={16} />Bookings</Link></nav><div className="dashboard-bottom"><Link href="/customer">Guest portal</Link></div></aside><section className="dashboard-content"><header className="dashboard-topbar"><div><p className="eyebrow">BOOKING MANAGEMENT</p><h1>Reservation requests</h1></div><Link href="/admin" className="button secondary"><ChevronLeft size={16} /> Back to overview</Link></header><div className="dashboard-view"><div className="booking-manager-head"><div><p className="eyebrow">LIVE REQUESTS</p><h2>{bookings.length} request{bookings.length === 1 ? "" : "s"}</h2></div><button className="button secondary" onClick={load}>Refresh</button></div>{loading ? <div className="dashboard-panel empty-state"><p>Loading booking requests…</p></div> : <div className="booking-request-list">{bookings.map(booking => { const checkIn = booking.checkIn || booking.check_in || ""; const checkOut = booking.checkOut || booking.check_out || ""; return <article className="dashboard-panel booking-request-card" key={booking.id}><div className="booking-request-main"><div className="avatar large">{booking.name.split(" ").map(part => part[0]).slice(0, 2).join("")}</div><div><div className="booking-name-row"><h2>{booking.name}</h2><span className={`table-status ${booking.status === "CONFIRMED" ? "published" : ""}`}>{booking.status}</span></div><p>{booking.propertyName || "Alpine Escape Mountain House"}</p><div className="booking-meta"><span><Clock3 size={14} /> {checkIn} → {checkOut}</span><span><CalendarCheck2 size={14} /> {booking.guests} guests</span><span><strong>€{booking.total || 0}</strong> estimated</span></div></div></div><div className="booking-request-actions"><a href={`mailto:${booking.email}`} aria-label="Email guest"><Mail size={15} /> Email</a><a href={`tel:${booking.phone}`} aria-label="Call guest"><Phone size={15} /> Call</a><a href={`https://wa.me/${booking.phone.replace(/\D/g, "")}`} target="_blank" rel="noreferrer"><MessageCircle size={15} /> WhatsApp</a>{booking.status === "PENDING" && <><button className="button primary" onClick={() => update(booking.id, "CONFIRMED")}><Check size={15} /> Accept</button><button className="button secondary" onClick={() => update(booking.id, "DECLINED")}><X size={15} /> Decline</button></>}</div></article>; })}</div>}</div></section></div></main>;
+
+  const update = async (id: string, status: "CONFIRMED" | "DECLINED") => {
+    await fetch(`/api/bookings/${id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ status }) });
+    await load();
+  };
+
+  return <main className="admin-page fresh-admin-page"><div className="admin-shell"><AdminNav /><section className="admin-main">
+    <header className="admin-header-new"><div><span className="fresh-kicker dark">RESERVATION MANAGEMENT</span><h1>Reservation requests</h1><p>Review guest requests and keep every host response in one place.</p></div><button className="button secondary" onClick={load} disabled={refreshing}><CalendarCheck2 size={15} /> {refreshing ? "Refreshing…" : "Refresh"}</button></header>
+    <div className="admin-list-header"><div><span className="fresh-kicker dark">INBOX</span><h2>Guest requests</h2></div><span>{loading ? "Loading…" : `${bookings.length} ${bookings.length === 1 ? "request" : "requests"}`}</span></div>
+    {loading ? <div className="admin-loading-card"><span /><span /><span /></div> : bookings.length === 0 ? <div className="portal-empty"><CalendarCheck2 size={24} /><h3>No reservation requests yet</h3><p>Requests will appear here when a guest submits a booking form.</p><Link href="/properties" className="button secondary">Open visitor preview</Link></div> : <div className="booking-request-list">{bookings.map(booking => { const checkIn = booking.checkIn || booking.check_in || ""; const checkOut = booking.checkOut || booking.check_out || ""; return <article className="admin-property-row booking-request-card" key={booking.id}><div className="avatar large">{booking.name.split(" ").map(part => part[0]).slice(0, 2).join("")}</div><div className="admin-property-content"><div className="admin-property-title"><div><h3>{booking.name}</h3><p>{booking.propertyName || "Selected stay"}</p></div><span className={`admin-status ${booking.status === "PENDING" ? "pending" : ""}`}>{booking.status}</span></div><div className="admin-property-meta"><span><Clock3 size={14} /> {checkIn} → {checkOut}</span><span><CalendarCheck2 size={14} /> {booking.guests} guests</span><span><strong>€{booking.total || 0}</strong> estimated</span></div><div className="admin-property-actions"><a href={`mailto:${booking.email}`}><Mail size={14} /> Email</a><a href={`tel:${booking.phone}`}><Phone size={14} /> Call</a><a href={`https://wa.me/${booking.phone.replace(/\D/g, "")}`} target="_blank" rel="noreferrer"><MessageCircle size={14} /> WhatsApp</a>{booking.status === "PENDING" && <><button className="button primary" onClick={() => update(booking.id, "CONFIRMED")}><Check size={14} /> Accept</button><button className="button secondary" onClick={() => update(booking.id, "DECLINED")}><X size={14} /> Decline</button></>}</div></div></article>; })}</div>}
+  </section></div></main>;
 }

@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { Building2, ExternalLink, LayoutDashboard, Plus, ScanLine, type LucideIcon } from "lucide-react";
+import { Building2, CalendarCheck2, ExternalLink, LayoutDashboard, Plus, ScanLine, type LucideIcon } from "lucide-react";
 import { usePathname } from "next/navigation";
 
 const links: { href: string; label: string; icon: LucideIcon; exact?: boolean; activePrefix?: string }[] = [
   { href: "/admin", label: "Overview", icon: LayoutDashboard, exact: true },
   { href: "/admin/properties/new", label: "Add property", icon: Plus, activePrefix: "/admin/properties" },
+  { href: "/admin/bookings", label: "Reservations", icon: CalendarCheck2 },
   { href: "/login?role=visitor", label: "Visitor preview", icon: ExternalLink }
 ];
 
