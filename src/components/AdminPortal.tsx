@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowUpRight, Building2, MessageCircle, Pencil, Plus, ScanLine, Trash2, Users } from "lucide-react";
+import { ArrowUpRight, Building2, CalendarCheck2, MessageCircle, Pencil, Plus, ScanLine, Trash2, Users } from "lucide-react";
 import { useEffect, useState } from "react";
 import { AdminNav } from "@/components/AdminNav";
 import { getProperties, loadCatalogFromDatabase, Property, removeProperty } from "@/lib/appStore";
@@ -31,6 +31,7 @@ export function AdminPortal() {
   const totalScenes = properties.reduce((sum, property) => sum + property.tourScenes.length, 0);
   const whatsappCount = properties.filter(property => property.reservationMethod === "whatsapp").length;
   const airbnbCount = properties.filter(property => property.reservationMethod === "airbnb").length;
+  const bookingCount = properties.filter(property => property.reservationMethod === "booking").length;
 
   return <main className="admin-page fresh-admin-page">
     <div className="admin-shell">
@@ -44,7 +45,7 @@ export function AdminPortal() {
         <div className="admin-stats">
           <div><Building2 size={18} /><small>LISTINGS</small><strong>{loading ? "—" : properties.length}</strong><span>Managed properties</span></div>
           <div><ScanLine size={18} /><small>CONNECTED SCENES</small><strong>{loading ? "—" : totalScenes}</strong><span>Room-to-room nodes</span></div>
-          <div><Users size={18} /><small>RESERVATION ROUTES</small><strong>{loading ? "—" : `${whatsappCount} WhatsApp`}</strong><span>{loading ? "Loading routes…" : `${airbnbCount} Airbnb`}</span></div>
+          <div><CalendarCheck2 size={18} /><small>RESERVATION ROUTES</small><strong>{loading ? "—" : `${whatsappCount} WhatsApp · ${airbnbCount} Airbnb`}</strong><span>{loading ? "Loading routes…" : `${bookingCount} Booking.com listings`}</span></div>
         </div>
         <div className="admin-list-header"><div><span className="fresh-kicker dark">YOUR INVENTORY</span><h2>Manage listings</h2></div><span>{loading ? "Loading…" : `${properties.length} ${properties.length === 1 ? "property" : "properties"}`}</span></div>
         <div className="admin-property-list">
@@ -52,7 +53,7 @@ export function AdminPortal() {
             <img src={property.images[0] || "/tours/house-living-room.jpg"} alt="" loading="lazy" />
             <div className="admin-property-content">
               <div className="admin-property-title"><div><h3>{property.name}</h3><p>{property.location} · {property.type}</p></div><span className="admin-status">PUBLISHED</span></div>
-              <div className="admin-property-meta"><span><ScanLine size={14} /> {property.tourScenes.length} scenes</span><span><Users size={14} /> {property.guests} guests</span><span className={property.reservationMethod === "whatsapp" ? "route whatsapp" : "route"}>{property.reservationMethod === "whatsapp" ? <MessageCircle size={13} /> : <span className="airbnb-mark">A</span>} {property.reservationMethod === "whatsapp" ? "WhatsApp" : "Airbnb"}</span></div>
+              <div className="admin-property-meta"><span><ScanLine size={14} /> {property.tourScenes.length} scenes</span><span><Users size={14} /> {property.guests} guests</span><span className={`route ${property.reservationMethod === "whatsapp" ? "whatsapp" : ""}`}>{property.reservationMethod === "whatsapp" ? <MessageCircle size={13} /> : property.reservationMethod === "booking" ? <CalendarCheck2 size={13} /> : <span className="airbnb-mark">A</span>} {property.reservationMethod === "whatsapp" ? "WhatsApp" : property.reservationMethod === "booking" ? "Booking.com" : "Airbnb"}</span></div>
               <div className="admin-property-actions"><Link href={`/properties/${property.slug}`}><ArrowUpRight size={14} /> Preview</Link><Link href={`/admin/properties/${property.id}/edit`}><Pencil size={14} /> Edit</Link><button onClick={() => remove(property)}><Trash2 size={14} /> Remove</button></div>
             </div>
           </article>)}

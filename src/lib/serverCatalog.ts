@@ -40,7 +40,7 @@ export function mapDatabaseProperty(item: DbProperty): Property {
     bookingUrl: item.bookingUrl || undefined,
     reservationUrl: item.reservationUrl || undefined,
     whatsappNumber: (item.whatsapp || "").replace(/\D/g, ""),
-    reservationMethod: item.primaryReservationMethod === "airbnb" ? "airbnb" : "whatsapp",
+    reservationMethod: item.primaryReservationMethod === "airbnb" ? "airbnb" : item.primaryReservationMethod === "booking" ? "booking" : "whatsapp",
     reservationMethods: item.reservationMethods || [item.primaryReservationMethod || "whatsapp"],
     primaryReservationMethod: item.primaryReservationMethod || "whatsapp"
   };
@@ -60,7 +60,7 @@ export async function writeDatabaseProperty(payload: any, id?: string) {
   if (!databaseEnabled || !prisma) return null;
   const owner = await prisma.user.upsert({ where: { email: payload.ownerEmail || "admin@findurplace.com" }, update: { name: payload.ownerName || "Platform Admin" }, create: { email: payload.ownerEmail || "admin@findurplace.com", name: payload.ownerName || "Platform Admin", passwordHash: "managed-by-auth-provider", role: "ADMIN" } });
   const slug = payload.slug || payload.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
-  const data: any = { ownerId: owner.id, name: payload.name, slug, description: payload.description, type: payload.type, pricePerNight: Number(payload.price), guests: Number(payload.guests), bedrooms: Number(payload.bedrooms), bathrooms: Number(payload.bathrooms), sizeSqm: Number(payload.sizeSqm || 0), status: "PUBLISHED", featured: Boolean(payload.featured), whatsapp: payload.whatsappNumber || null, airbnbUrl: payload.reservationMethod === "airbnb" ? payload.reservationUrl : null, reservationUrl: payload.reservationUrl || null, reservationMethods: [payload.reservationMethod], primaryReservationMethod: payload.reservationMethod };
+  const data: any = { ownerId: owner.id, name: payload.name, slug, description: payload.description, type: payload.type, pricePerNight: Number(payload.price), guests: Number(payload.guests), bedrooms: Number(payload.bedrooms), bathrooms: Number(payload.bathrooms), sizeSqm: Number(payload.sizeSqm || 0), status: "PUBLISHED", featured: Boolean(payload.featured), whatsapp: payload.reservationMethod === "whatsapp" ? payload.whatsappNumber || null : null, airbnbUrl: payload.reservationMethod === "airbnb" ? payload.reservationUrl || null : null, bookingUrl: payload.reservationMethod === "booking" ? payload.reservationUrl || null : null, reservationUrl: payload.reservationUrl || null, reservationMethods: [payload.reservationMethod], primaryReservationMethod: payload.reservationMethod };
   const property = id ? await prisma.property.update({ where: { id }, data }) : await prisma.property.create({ data });
   const scenes = payload.tourScenes || [];
   await prisma.$transaction(async (tx: any) => {

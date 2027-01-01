@@ -42,7 +42,7 @@ The visitor portal is protected by a visitor session. The admin portal is protec
 ## What works
 
 - Admin: create, edit and remove property listings.
-- Admin: choose exactly one reservation route per listing: Airbnb URL or WhatsApp number.
+- Admin: choose exactly one reservation route per listing: Airbnb URL, Booking.com URL or WhatsApp number.
 - Admin: add the rooms in the walkthrough order and provide an equirectangular panorama URL for every scene.
 - Visitor: browse the catalog, open a listing, enter the 360° walkthrough and move between connected rooms.
 - Tour: mouse/touch drag, keyboard arrows, visible left/right 45° controls, zoom, reset, fullscreen, scene map and next-room hotspots.

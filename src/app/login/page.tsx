@@ -8,9 +8,9 @@ import { authenticate, setSession, UserRole } from "@/lib/appStore";
 
 export default function LoginPage() {
   const router = useRouter();
-  const [role, setRole] = useState<UserRole>("visitor");
-  const [email, setEmail] = useState(role === "admin" ? "admin@findurplace.com" : "guest@findurplace.com");
-  const [password, setPassword] = useState(role === "admin" ? "admin123" : "guest123");
+  const [role, setRole] = useState<UserRole>(() => typeof window !== "undefined" && window.location.search.includes("role=admin") ? "admin" : "visitor");
+  const [email, setEmail] = useState(() => typeof window !== "undefined" && window.location.search.includes("role=admin") ? "admin@findurplace.com" : "guest@findurplace.com");
+  const [password, setPassword] = useState(() => typeof window !== "undefined" && window.location.search.includes("role=admin") ? "admin123" : "guest123");
   const [error, setError] = useState("");
   useEffect(() => { if (window.location.search.includes("role=admin")) switchRole("admin"); }, []);
   const submit = async (event: FormEvent) => {
